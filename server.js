@@ -81,6 +81,27 @@ app.post('/api/control_light', async (req, res) => {
   }
 });
 
+app.get('/api/status', async (req, res) => {
+  try {
+      const dbPath = 'control/light_status';
+      // Đọc giá trị hiện tại từ Firebase
+      const snapshot = await db.ref(dbPath).once('value');
+      const currentStatus = snapshot.val() || 'OFF'; // Mặc định là OFF nếu không có dữ liệu
+
+      res.status(200).send({
+          status: currentStatus,
+          message: "Trạng thái hiện tại của đèn."
+      });
+
+  } catch (error) {
+      console.error("Lỗi Server khi đọc Firebase:", error);
+      res.status(500).send({
+          status: 'ERROR',
+          message: "Lỗi nội bộ Server khi đọc trạng thái."
+      });
+  }
+});
+
 // ####################################################################
 // 3. KHỞI CHẠY SERVER
 // ####################################################################
